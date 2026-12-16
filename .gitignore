@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env*
+grading.db
+grading.db-shm
+grading.db-wal
+*.log
+*.tsbuildinfo

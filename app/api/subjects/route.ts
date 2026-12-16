@@ -1,0 +1,5 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { authorized } from "@/lib/api";
+export async function GET() { const a=await authorized(); if("response" in a)return a.response; return NextResponse.json({subjects:getDb().prepare("SELECT * FROM subjects ORDER BY code").all()}); }
+export async function POST(r:NextRequest) { const a=await authorized(); if("response" in a)return a.response; const d=await r.json().catch(()=>({})); const code=String(d.code??"").trim(),title=String(d.title??"").trim(); if(!code||!title)return NextResponse.json({error:"Subject code and title are required."},{status:400}); try {const x=getDb().prepare("INSERT INTO subjects(code,title,units) VALUES(?,?,?)").run(code,title,Number(d.units)||3); return NextResponse.json({subject:getDb().prepare("SELECT * FROM subjects WHERE id=?").get(x.lastInsertRowid)},{status:201});}catch{return NextResponse.json({error:"A subject with that code already exists."},{status:409});} }
