@@ -141,6 +141,36 @@ function initSchema(db: DatabaseSync) {
       updated_at TEXT DEFAULT (datetime('now')),
       UNIQUE(student_id, subject_id, semester_id)
     );
+
+    CREATE TABLE IF NOT EXISTS courses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      code TEXT UNIQUE NOT NULL,
+      description TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS course_students (
+      course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      enrolled_at TEXT DEFAULT (datetime('now')),
+      PRIMARY KEY(course_id, student_id)
+    );
+    CREATE TABLE IF NOT EXISTS quizzes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      quiz_date TEXT NOT NULL,
+      quantity REAL NOT NULL CHECK(quantity > 0),
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS quiz_scores (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+      student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+      score REAL NOT NULL CHECK(score >= 0),
+      updated_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(quiz_id, student_id)
+    );
   `);
 }
 
@@ -220,5 +250,11 @@ function seed(db: DatabaseSync) {
         insert.run(studentId, subjectId, semId, grade, gradeRemarks(grade), "Prof. Maria Santos");
       }
     }
+  }
+
+  if (count("courses") === 0 && count("students") > 0) {
+    const result = db.prepare("INSERT INTO courses(name,code,description) VALUES(?,?,?)").run("Media and Broadcast Communication", "MBC", "Demo course — edit or remove as needed.");
+    const courseId = Number(result.lastInsertRowid);
+    db.prepare("INSERT INTO course_students(course_id,student_id) SELECT ?,id FROM students").run(courseId);
   }
 }
