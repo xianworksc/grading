@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import path from "path";
 import crypto from "crypto";
 
@@ -10,19 +10,19 @@ const DB_PATH = path.join(process.cwd(), "grading.db");
 
 declare global {
   // eslint-disable-next-line no-var
-  var __gradingDb: Database.Database | undefined;
+  var __gradingDb: DatabaseSync | undefined;
 }
 
-function createDb(): Database.Database {
-  const db = new Database(DB_PATH);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
+function createDb(): DatabaseSync {
+  const db = new DatabaseSync(DB_PATH);
+  db.exec("PRAGMA journal_mode = WAL");
+  db.exec("PRAGMA foreign_keys = ON");
   initSchema(db);
   seed(db);
   return db;
 }
 
-export function getDb(): Database.Database {
+export function getDb(): DatabaseSync {
   if (!global.__gradingDb) {
     global.__gradingDb = createDb();
   }
@@ -83,7 +83,7 @@ export function normalizeGrade(raw: unknown): { grade: string; remarks: string }
 // Schema + seed data
 // ---------------------------------------------------------------------------
 
-function initSchema(db: Database.Database) {
+function initSchema(db: DatabaseSync) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -144,7 +144,7 @@ function initSchema(db: Database.Database) {
   `);
 }
 
-function seed(db: Database.Database) {
+function seed(db: DatabaseSync) {
   const count = (table: string) =>
     (db.prepare(`SELECT COUNT(*) AS c FROM ${table}`).get() as { c: number }).c;
 

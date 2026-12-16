@@ -4,6 +4,8 @@ A student grade lookup and faculty grade encoding portal built with **Next.js**,
 
 ## Run locally
 
+Requires **Node.js 22.13+** (the app uses the built-in `node:sqlite` module).
+
 ```bash
 npm install
 npm run dev
