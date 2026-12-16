@@ -1,6 +1,6 @@
 # GradeFlow — Grading Portal System
 
-A course scorebook and student score lookup portal built with **Next.js**, **React**, **TypeScript**, and Node.js's built-in **SQLite** API (`node:sqlite`). No native SQLite addon or C++ build tools are required. Use Node.js 22.13 or newer. The SQLite database is created automatically as `grading.db` in the project directory and seeded with demo records on first run.
+A course scorebook and student score lookup portal built with **Next.js**, **React**, **TypeScript**, **Tailwind CSS 4**, and Node.js's built-in **SQLite** API (`node:sqlite`). No native SQLite addon or C++ build tools are required. Use Node.js 22.13 or newer. The SQLite database is created automatically as `grading.db` in the project directory and seeded with demo records on first run.
 
 ## Run locally
 
