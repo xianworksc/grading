@@ -27,6 +27,14 @@ export async function GET(request: NextRequest) {
   });
   const allNumeric = resultSemesters.flatMap((s) => s.grades.map((g) => Number(g.grade)).filter(Number.isFinite));
   const overallGwa = allNumeric.length ? Number((allNumeric.reduce((a, b) => a + b, 0) / allNumeric.length).toFixed(2)) : null;
+  const courses = db.prepare(`
+    SELECT c.id,c.name,c.code FROM course_students cs JOIN courses c ON c.id=cs.course_id
+    WHERE cs.student_id=? ORDER BY c.name
+  `).all(student.id) as {id:number;name:string;code:string}[];
+  const courseResults = courses.map((course) => ({
+    ...course,
+    quizzes: db.prepare(`SELECT q.id,q.title,q.quiz_date date,q.quantity,qs.score FROM quizzes q LEFT JOIN quiz_scores qs ON qs.quiz_id=q.id AND qs.student_id=? WHERE q.course_id=? ORDER BY q.quiz_date DESC,q.id DESC`).all(student.id,course.id),
+  }));
   const { id: _id, created_at: _created, ...publicStudent } = student;
-  return NextResponse.json({ student: publicStudent, semesters: resultSemesters, overall_gwa: overallGwa });
+  return NextResponse.json({ student: publicStudent, semesters: resultSemesters, overall_gwa: overallGwa, courses: courseResults });
 }
